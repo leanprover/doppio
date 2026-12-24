@@ -325,6 +325,7 @@ body { margin: 0; background: #fff; }
 #aws-page-content-main .publication-date{font-size:13px;line-height:1.4;color:#596674;margin:0 0 9px}
 #aws-page-content-main .blog-post-meta{color:#485767;font-size:14px;line-height:1.55;margin:7px 0 22px}
 #aws-page-content-main .blog-post-meta .author{white-space:nowrap}
+#aws-page-content-main .byline a{color:#006eaa;text-decoration:underline;text-underline-offset:2px}
 </style>
 </head>
 <body>
@@ -333,7 +334,7 @@ body { margin: 0; background: #fff; }
 <article class="blog-post">
 <p class="publication-date"><time datetime="2026-12-24">December 24, 2026</time></p>
 <h1 id="article-title" class="lb-h2 blog-post-title">Verified optimization for Doppio, a Lean proof checker</h1>
-<p class="blog-post-meta"><span class="byline">By <span class="author">Daejun Park (AWS)</span>, <span class="author">Soonho Kong (AWS)</span>, <span class="author">and Marc Brooker (AWS)</span></span></p>
+<p class="blog-post-meta"><span class="byline">By <span class="author"><a href="https://daejunpark.github.io/">Daejun Park</a> (AWS)</span>, <span class="author"><a href="https://soonhokong.github.io/">Soonho Kong</a> (AWS)</span>, <span class="author">and <a href="https://brooker.co.za/blog/">Marc Brooker</a> (AWS)</span></span></p>
 
 <div class="blog-post-content"><p>When an AI agent makes a program faster, the harder question is whether the optimized program still does what its callers expect. Even when every test passes, a reviewer has to reason about what the code does on inputs the tests missed. The agent can have another version ready before that review is finished.</p>
 <p>We think the future lies in <em>verification-guided program optimization</em>. People and AI decide what callers need the program to guarantee. We used this approach to build <a href="https://github.com/leanprover/doppio/tree/release-20261224">Doppio</a>, a proof checker for <a href="https://lean-lang.org/">Lean</a>. The agents wrote the entire checker directly in x86-64 assembly so they could tune the layout of proof terms together with the instructions that traverse them. For each faster executable, they proved in Lean that if Doppio accepts a file, <a href="https://github.com/leanprover/con-leche">con-leche</a>, our verified reference checker, accepts the declarations Doppio read. On <a href="https://github.com/leanprover-community/mathlib4">Mathlib</a>, Doppio used fewer user-space instructions than any other verified Lean checker in our comparison.</p>
