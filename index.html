@@ -325,7 +325,7 @@ body { margin: 0; background: #fff; }
 @media(min-width:621px){#aws-page-content-main .blog-post{container-type:inline-size}#aws-page-content-main h1.blog-post-title{font-size:29px;font-size:min(29px,3.93cqi);letter-spacing:-.015em}}
 #aws-page-content-main h1.blog-post-title a{font:inherit;color:#006eaa;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em}
 #aws-page-content-main .publication-date{font-size:13px;line-height:1.4;color:#596674;margin:0 0 9px}
-#aws-page-content-main .blog-post-meta{color:#485767;font-size:14px;line-height:1.55;margin:7px 0 22px}
+#aws-page-content-main .blog-post-meta{color:#485767;font-size:14px;line-height:1.55;margin:7px 0 12px}
 #aws-page-content-main .blog-post-meta .author{white-space:nowrap}
 #aws-page-content-main .byline a{color:#006eaa;text-decoration:underline;text-underline-offset:2px}
 </style>
@@ -338,9 +338,10 @@ body { margin: 0; background: #fff; }
 <h1 id="article-title" class="lb-h2 blog-post-title">Verified optimization for <a href="https://github.com/leanprover/doppio/tree/release-20261224">Doppio</a>, a Lean proof checker</h1>
 <p class="blog-post-meta"><span class="byline">By <span class="author"><a href="https://daejunpark.github.io/">Daejun Park</a> (AWS)</span>, <span class="author"><a href="https://soonhokong.github.io/">Soonho Kong</a> (AWS)</span>, <span class="author">and <a href="https://brooker.co.za/blog/">Marc Brooker</a> (AWS)</span></span></p>
 
-<div class="blog-post-content"><p>When an AI agent makes a program faster, the harder question is whether the optimized program still does what its callers expect. Even when every test passes, a reviewer has to reason about what the code does on inputs the tests missed. The agent can have another version ready before that review is finished.</p>
+<div class="blog-post-content">
+<aside class="doppio-support" aria-label="Project support status"><strong><a href="https://github.com/leanprover/doppio/tree/release-20261224">Doppio</a> is a research preview.</strong> It is experimental and unsupported while we develop a longer-term support plan.</aside><p>When an AI agent makes a program faster, the harder question is whether the optimized program still does what its callers expect. Even when every test passes, a reviewer has to reason about what the code does on inputs the tests missed. The agent can have another version ready before that review is finished.</p>
 <p>We think the future lies in <em>verification-guided program optimization</em>. People and AI decide what callers need the program to guarantee. We used this approach to build <a href="https://github.com/leanprover/doppio/tree/release-20261224">Doppio</a>, a proof checker for <a href="https://lean-lang.org/">Lean</a>. The agents wrote the entire checker directly in x86-64 assembly so they could tune the layout of proof terms together with the instructions that traverse them. For each faster executable, they proved in Lean that if Doppio accepts a file, <a href="https://github.com/leanprover/con-leche">con-leche</a>, our verified reference checker, accepts the declarations Doppio read. On <a href="https://github.com/leanprover-community/mathlib4">Mathlib</a>, Doppio used fewer user-space instructions than any other verified Lean checker in our comparison.</p>
-<aside class="doppio-support" aria-label="Project support status"><strong>Doppio is a research preview.</strong> It is experimental and unsupported while we develop a longer-term support plan.</aside>
+
 <figure id="figure-1"><div class="wide-dots"><svg class="workflow-diagram" viewBox="0 -24 770 456" role="group" aria-label="Mathlib user-space instructions in billions. Arena snapshot 2026-12-24 13:15:33 UTC. Doppio run started 2026-12-24 12:56:59 UTC. bee-lean: 74.0, lean-meat: 75.7, Doppio: 99.1, lojok: 106.9, diesis: 126.0, aitp: 237.6, leap-kernel: 474.4, con-ron: 3,495.2, con-agua: 4,031.5, con-panqueque: 5,662.3, con-leche: 6,205.2, Lean’s official kernel: 7,245.0, metalean-unsafe-fast: 10,218.3, soulgem: 51,996.7. Green squares are other verified checkers." xmlns="http://www.w3.org/2000/svg"><style>text {font-family:Arial,sans-serif;} .workflow-diagram {
       display: block;
       width: 100%;
