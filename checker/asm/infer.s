@@ -20,7 +20,7 @@ infer__t1m:
     movl %edi, %eax
     shrl $4, %eax
     cmpb $0, -268435456(%r15,%rax)
-    je infer__t1no
+    je infer__gmiss
     leaq 5120(,%rdi,4), %rax
     andq 1544(%r14), %rax
     movq 1536(%r14), %rcx
@@ -181,7 +181,7 @@ infer_nio__t1m:
     movl %edi, %eax
     shrl $4, %eax
     cmpb $0, -268435456(%r15,%rax)
-    je infer_nio__t1no
+    je infer_nio__miss
     leaq 5120(,%rdi,4), %rax
     andq 1544(%r14), %rax
     movq 1536(%r14), %rcx
@@ -546,12 +546,14 @@ infer_body__binders:
     xorl %esi, %esi
     movq %r12, %rdx
     callq infer
+    cmpb $3, 0(%r15,%rax,4)
+    je infer_body__bsort0
     movl %eax, %edi
     movq %r12, %rsi
     callq whnf
-    movzbl 0(%r15,%rax,4), %ecx
-    cmpl $3, %ecx
+    cmpb $3, 0(%r15,%rax,4)
     jne cl_reject
+infer_body__bsort0:
     movl 8(%r15,%rax,4), %eax
     movq %rax, 8(%rsp)
     movq %r12, %rdi
@@ -601,21 +603,27 @@ infer_body__bloop:
     cmpq -40(%rbp), %r13
     jae infer_body__bleaf
     movl 4(%r15,%rbx,4), %edi
+    movl %edi, %eax
+    cmpw $0, 2(%r15,%rdi,4)
+    je infer_body__bcl
     leaq (%rbp,%r13,4), %rsi
     movq %r13, %rdx
     xorl %ecx, %ecx
     callq inst_rev_range_c
+infer_body__bcl:
     movq %rax, -24(%rbp)
     movl %eax, %edi
     xorl %esi, %esi
     leaq (%r12,%r13), %rdx
     callq infer
+    cmpb $3, 0(%r15,%rax,4)
+    je infer_body__bsort
     movl %eax, %edi
     leaq (%r12,%r13), %rsi
     callq whnf
-    movzbl 0(%r15,%rax,4), %ecx
-    cmpl $3, %ecx
+    cmpb $3, 0(%r15,%rax,4)
     jne cl_reject
+infer_body__bsort:
     movl 8(%r15,%rax,4), %eax
     movq %rax, -16(%rbp)
     leaq (%r12,%r13), %rdi
@@ -634,11 +642,14 @@ infer_body__bloop:
     jmp infer_body__bloop
 infer_body__bleaf:
     movl %ebx, %edi
+    cmpw $0, 2(%r15,%rbx,4)
+    je infer_body__bleaf_cl
     leaq (%rbp,%r13,4), %rsi
     movq %r13, %rdx
     xorl %ecx, %ecx
     callq inst_rev_range_c
     movl %eax, %edi
+infer_body__bleaf_cl:
     xorl %esi, %esi
     leaq (%r12,%r13), %rdx
     callq infer
@@ -732,12 +743,14 @@ infer_body__lwbuild:
     movq -24(%rbp), %rax
     jmp infer_body__lclose
 infer_body__pileaf:
+    cmpb $3, 0(%r15,%rax,4)
+    je infer_body__pisort
     movl %eax, %edi
     leaq (%r12,%r13), %rsi
     callq whnf
-    movzbl 0(%r15,%rax,4), %ecx
-    cmpl $3, %ecx
+    cmpb $3, 0(%r15,%rax,4)
     jne cl_reject
+infer_body__pisort:
     movl 8(%r15,%rax,4), %ebx
 infer_body__pout:
     subq $1, %r13
@@ -843,7 +856,7 @@ infer_body__sstep:
     movl %edi, %eax
     shrl $4, %eax
     cmpb $0, -268435456(%r15,%rax)
-    je infer_body__ni_no
+    je infer_body__ni_miss
     leaq 5120(,%rdi,4), %rax
     andq 1544(%r14), %rax
     movq 1536(%r14), %rcx
@@ -878,6 +891,9 @@ infer_body__sbvar:
 infer_body__scmp:
     cmpl %eax, %edi
     je infer_body__snext
+    movl %edi, %esi
+    movl %eax, %edi
+    jmp infer_body__darg
 infer_body__smiss:
     movq %rax, 24(%rsp)
 infer_body__ni_sm:
@@ -888,6 +904,7 @@ infer_body__ni_sm:
     callq inst_rev_range_c
     movq %rax, %rsi
     movq 24(%rsp), %rdi
+infer_body__darg:
     movq %r12, %rdx
     movl (%rbp,%r13,4), %ecx
     callq infer_darg
@@ -899,11 +916,22 @@ infer_body__snext:
     cmpq 8(%rsp), %r13
     jb infer_body__sstep
 infer_body__send:
+    movl %ebx, %eax
+    cmpw $0, 2(%r15,%rbx,4)
+    je infer_body__send_done
+    cmpb $1, 0(%r15,%rbx,4)
+    jne infer_body__send_inst
+    movq %r13, %rcx
+    subq 8(%r15,%rbx,4), %rcx
+    movl -4(%rbp,%rcx,4), %eax
+    jmp infer_body__send_done
+infer_body__send_inst:
     movl %ebx, %edi
     leaq (%rbp,%r13,4), %rsi
     movq %r13, %rdx
     xorl %ecx, %ecx
     callq inst_rev_range_c
+infer_body__send_done:
     movq 0(%rsp), %rsp
     jmp infer_body__ret
 infer_body__ni_no:
@@ -937,11 +965,15 @@ infer_body__ni_lam:
     movl 4(%r15,%rbx,4), %ecx
     cmpb $7, 0(%r15,%rcx,4)
     jne infer_body__ni_call
+    movl %ecx, %eax
+    cmpw $0, 2(%r15,%rcx,4)
+    je infer_body__ni_lam_cl
     movl %ecx, %edi
     leaq (%rbp,%r13,4), %rsi
     movq %r13, %rdx
     xorl %ecx, %ecx
     callq inst_rev_range_c
+infer_body__ni_lam_cl:
     movq %rax, 16(%rsp)
     movl (%rbp,%r13,4), %edi
     movl $4, %esi

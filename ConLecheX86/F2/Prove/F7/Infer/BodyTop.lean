@@ -103,6 +103,7 @@ theorem infer_body_meets {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferB
     (hpT : ∀ (fe : EnvV) (h : Handle) (σ : RState), fe.ovl = [] → probeT fe false h σ = keptTypeH false h σ)
     (hpU : ∀ fe e h σ, probeT fe e h σ = probeU fe e .infer h σ)
     (hself : ∀ n, App.SelfOK K n)
+    (hws : ∀ n, Bind.WhnfSortOK K n)
     (f : Nat) (hf1 : 1 ≤ f) (hb : KnotBelow (ConLecheX86.F2.Prove.F7.KView.withEnv W) K (f + 1))
     (hniom : (ConLecheX86.Hand.Prove.F7.InferNioM.inferNioMC (ConLecheX86.F2.Prove.F7.KView.withEnv W) K probeT f).Meets 0
       (Kraken.Labels.label! "infer_nio_m")) :
@@ -117,9 +118,9 @@ theorem infer_body_meets {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferB
       (ra : Int64) (t : MachineData) (pi : Bool) (ty b : Handle), y.a.f = false → (pi = false → pw.toNat = P) →
       (P = 0 ∨ LiveE y.σ.store P) → Bind.BindGoal L W K P pw f y R ra t pi ty b :=
     fun P pw y R ra t pi ty b => Bind.binders_arm L W K hk hnf hfv hnrr hrr hnrc hrc hnar har hnp hpi hnli hli hns hms hnm hdm hpU hngt htg f
-      hKM hcf (hSt f) P pw y R ra t pi ty b
+      hKM hcf (hSt f) (hws f) P pw y R ra t pi ty b
   have hlamW : ∀ P, (lamWC W K P f).Meets 0 (Kraken.Labels.label! "infer_body") := fun P =>
-    infer_body_w_meets L W K hk hnf hfv hnrr hrr hnrc hrc hnar har hnp hpi hnli hli hns hms hnm hdm hpU hngt htg f hKM hcf (hSt f) P
+    infer_body_w_meets L W K hk hnf hfv hnrr hrr hnrc hrc hnar har hnp hpi hnli hli hns hms hnm hdm hpU hngt htg f hKM hcf (hSt f) (hws f) P
   exact body_meets_of_arms hk L W K f hret
     (fun y R ra t u => Simple.sort_arm L W K hk hls hms hnls hns f y R ra t u)
     (fun y R ra t i ty => Simple.fvar_arm L W K hk f y R ra t i ty)

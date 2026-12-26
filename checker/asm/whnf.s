@@ -15,8 +15,6 @@ whnf:
 whnf__tests:
     cmpl $7, %eax
     je whnf__easy
-    cmpl $3, %eax
-    je whnf__easy
     cmpl $2, %eax
     je whnf__easy
     cmpl $9, %eax

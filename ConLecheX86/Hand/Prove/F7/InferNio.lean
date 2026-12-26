@@ -217,6 +217,19 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.r_nio_entry {k : Nat} (hk : XI
     ·
       simp only [htag, Bool.false_eq_true] at *
     ·
+      have hclr := bit_clear (by assumption)
+      have hnone' : (ConLecheX86.F2.Prove.Kept.SX a.t1).find y.a.i = none := hsok.miss hclr
+      have hs' : ConLecheX86.F2.Prove.Kept.smallU a.us a.h = true := by rw [hah]; exact hs0
+      xcut (.miss a Fr)
+      · refine ⟨⟨hsp, hsaved, hdf, hkept, hal, h14, h15, ⟨hdi, hio, hdx, hlive⟩, hrep, hφ1, hn, htop, hlo, hacc,
+          harea⟩, hT, ?_⟩
+        rw [ConLecheX86.F2.Prove.Kept.TypeGet.plain_small hs', hah,
+          ConLecheX86.F2.Prove.Kept.SideGet.get_none hnone']
+      · simp only [ConLecheX86.F2.Prove.Kept.TypeGet.Cells, TowerCell, T1MCells, SideCells]
+        rw [hrt, ← h14, ← h15, hbb, hH]
+        xsep hm
+      all_goals decide
+    ·
       have hr0 := ConLecheX86.F2.Prove.Kept.side_rax0 a.t1 (D := 5120#64) hsok.ord rfl (by decide) hdi hh hsok.lg_pos hsok.lg_le
       obtain ⟨w, hw⟩ : ∃ w, s.regs.rdi.toBitVec * 4#64 + 5120#64 &&& BitVec.ofNat 64 ((a.t1.n - 1) * 8) = w := ⟨_, rfl⟩
       rw [hw] at hr0 ⊢
@@ -229,23 +242,6 @@ theorem _root_.ConLecheX86.Hand.Prove.F7.InferNio.r_nio_entry {k : Nat} (hk : XI
       · show 5 + ConLecheX86.Prove.Kept.XImg.left _ _ _ < 2 ^ 64
         have := ConLecheX86.Prove.Kept.XImg.left_le (ConLecheX86.F2.Prove.Kept.SX a.t1) y.a.i ((ConLecheX86.F2.Prove.Kept.SX a.t1).place y.a.i 0)
         lia
-    ·
-      have hclr := bit_clear (by assumption)
-      have hnone' : (ConLecheX86.F2.Prove.Kept.SX a.t1).find y.a.i = none := hsok.miss hclr
-      have hs' : ConLecheX86.F2.Prove.Kept.smallU a.us a.h = true := by rw [hah]; exact hs0
-      obtain ⟨w, hw⟩ : ∃ w, s.regs.rdi.toBitVec * 4#64 + 5120#64 &&& BitVec.ofNat 64 ((a.t1.n - 1) * 8) = w := ⟨_, rfl⟩
-      rw [hw]
-      clear hw
-      xrun hk
-      xcut (.miss a Fr)
-      · refine ⟨⟨hsp, hsaved, hdf, hkept, hal, h14, h15, ⟨hdi, hio, hdx, hlive⟩, hrep, hφ1, hn, htop, hlo, hacc,
-          harea⟩, hT, ?_⟩
-        rw [ConLecheX86.F2.Prove.Kept.TypeGet.plain_small hs', hah,
-          ConLecheX86.F2.Prove.Kept.SideGet.get_none hnone']
-      · simp only [ConLecheX86.F2.Prove.Kept.TypeGet.Cells, TowerCell, T1MCells, SideCells]
-        rw [hrt, ← h14, ← h15, hbb, hH]
-        xsep hm
-      all_goals decide
   have hs' : ConLecheX86.F2.Prove.Kept.smallU a.us a.h = false := by rw [hah]; exact hs0
   have hj4 : s.regs.rdi.toBitVec.toNat + 4 < a.us.length := by have := hbig hs0; lia
   xrun hk

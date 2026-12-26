@@ -125,11 +125,12 @@ theorem infer_body_w_meets {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.Infe
     (htg : (ConLecheX86.F2.Prove.F7.Infer.Entry.typeGetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeT ngt).Meets 0 (Kraken.Labels.label! "kr_type_get"))
     (n : Nat) (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     (hcf : CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (hSt : ∀ fe e, KnotSt (K fe n e))
+    (hws : Bind.WhnfSortOK K n)
     (P : Handle) :
     (lamWC W K P n).Meets 0 (Kraken.Labels.label! "infer_body") :=
   infer_body_w_meets_of L W K hk P n fun y R ra t ty b hf hP =>
     lam0_goal L W K hk n P y R ra t ty b hf fun pw hpw =>
-      Bind.binders_arm L W K hk hnfv hfv hnir hir hnrc hrc hnab hab hnpi hpi hnlm hlm hnso hso hndm hdm hpU hngt htg n hKM hcf hSt P pw y R ra t
+      Bind.binders_arm L W K hk hnfv hfv hnir hir hnrc hrc hnab hab hnpi hpi hnlm hlm hnso hso hndm hdm hpU hngt htg n hKM hcf hSt hws P pw y R ra t
         false ty b hf (fun _ => hpw) hP
 
 end

@@ -25,6 +25,6 @@ theorem silentQ_of {V : Tables2} {m : Nat} (cal : CalleesM V m) (hlt : classRoom
     (hb : ∀ dd, ConLecheX86.F2.Prove.Walk.Whole.MeetsW (B.goBC V m dd) (Back dd) dd (Kraken.Labels.label! "inst_rev_go_b")) : SilentQ V (classRoom m) :=
   let ⟨_, hs⟩ := cal.spine
   let ⟨_, _, _, _, p⟩ := SpineCode.placed hs
-  fun dd hn => Q.goQ_meets (Nat.le_refl _) (callees_up cal (by unfold classRoom; lia) hlt) hn (silentR_of cal dd fun dd' _ => hb dd') p.q
+  fun dd hn => Q.goQ_meets (Nat.le_refl _) (callees_up cal (by unfold classRoom; lia) hlt) hn (fun dd' _ => silentR_of cal dd' fun dd'' _ => hb dd'') p.q
 
 end ConLecheX86.F2.Prove.Walk.GoN

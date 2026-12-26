@@ -124,6 +124,26 @@ theorem r_far {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → 
         rw [← hsp, hpl, kcells_pair V P, ← h14]
         xsep hm
 
+omit [XHost] in
+private theorem pack_lea_eq (a b : BitVec 64) (ha : a.toNat < 2 ^ 32) :
+    a + b * 1073741824#64 * 4#64 = b <<< 32 ||| a := by
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_mul, BitVec.toNat_or,
+    BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
+  have h1 : (1073741824#64 : BitVec 64).toNat = 2 ^ 30 := by rw [BitVec.toNat_ofNat]
+  have h2 : (4#64 : BitVec 64).toNat = 2 ^ 2 := by rw [BitVec.toNat_ofNat]
+  rw [h1, h2]
+  have h3 : (b.toNat * 2 ^ 30 % 2 ^ 64 * 2 ^ 2) % 2 ^ 64 = (b.toNat * 2 ^ 32) % 2 ^ 64 := by
+    rw [Nat.mod_mul_mod, Nat.mul_assoc]
+  rw [h3]
+  have h4 : (b.toNat * 2 ^ 32) % 2 ^ 64 = (b.toNat % 2 ^ 32) * 2 ^ 32 := by
+    have hdiv := Nat.div_add_mod b.toNat (2 ^ 32)
+    have : b.toNat * 2 ^ 32 = (b.toNat / 2 ^ 32) * 2 ^ 64 + (b.toNat % 2 ^ 32) * 2 ^ 32 := by lia
+    rw [this, Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt (by have := Nat.mod_lt b.toNat (by lia : 0 < 2 ^ 32); lia)]
+  rw [h4, Nat.mul_comm (b.toNat % 2 ^ 32) (2 ^ 32), ← Nat.two_pow_add_eq_or_of_lt ha]
+  have := Nat.mod_lt b.toNat (by lia : 0 < 2 ^ 32)
+  rw [Nat.mod_eq_of_lt (by lia), Nat.add_comm]
+
 set_option maxHeartbeats 8000000 in
 /-- **`defeq`, the entry.** -/
 theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle → Handle → RM Bool} (hk : XInfixAt ConLecheX86.F2.Prove.F7.V13.Defeq.code k)
@@ -161,7 +181,7 @@ theorem r_entry {k : Nat} {bodyF : Bool → KnotH → EnvV → Nat → Handle �
     rw [fuel_sub1 (Nat.le_of_succ_le hφ1) htop', kcells_pair V P]
     simp only [PairCells, HCells]
     xrun hk
-    rw [ConLecheX86.Prove.Kept.PmGet.key_eq hdi ha32 hsi']
+    rw [pack_lea_eq _ _ (by rw [hdi]; exact ha32), ConLecheX86.Prove.Kept.PmGet.key_eq hdi ha32 hsi']
     have hR : (P.pi x.x.kept).base + ((PairImg.key x.a.a x.a.b * 18446744072069020081#64) >>> 27 &&& BitVec.ofNat 64 ((2 ^ (P.pi x.x.kept).lg - 1) * 32)) = setAddr (P.pi x.x.kept) x.a.a x.a.b := by
       unfold setAddr; rw [BitVec.mul_comm 18446744072069020081#64]
     rw [hR]; clear hR

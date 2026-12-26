@@ -14,7 +14,7 @@ inst_rev_go_q:
     movl 4(%r15,%rdi,4), %edi
     cmpw %bp, 2(%r15,%rdi,4)
     jbe inst_rev_go_q__app_fc
-    callq inst_rev_go_n
+    callq inst_rev_go_q
 inst_rev_go_q__app_fw:
     movl 8(%r15,%rbx,4), %edi
     movl %eax, %ebx

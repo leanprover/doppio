@@ -90,7 +90,8 @@ theorem inferBodyAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Vers
     (fun fe e => ConLecheX86.Model.probeU fe e .infer)
     (fun fe e => ConLecheX86.F2.Prove.F7.Infer.Entry.putKept V.L2 fe e .infer)
     hK hT1 hfar (fun fe h v σ => by rw [ConLecheX86.F2.Prove.F7.Infer.Entry.putKept_of_kept rfl]) hnpt htp hngx hwg hnpx hwp hngt htg hCW
-    probe_kept (fun _ _ _ _ => rfl) (fun n => ConLecheX86.F2.Prove.F7.Infer.Body.App.selfOK_theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2) n) f hf1 hb hniom
+    probe_kept (fun _ _ _ _ => rfl) (fun n => ConLecheX86.F2.Prove.F7.Infer.Body.App.selfOK_theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2) n)
+    (fun n => ConLecheX86.F2.Prove.F7.Infer.Body.Bind.whnfSortOK_theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2) n) f hf1 hb hniom
 
 theorem inferBodyAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
     (hcal : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
@@ -124,7 +125,8 @@ theorem inferLamAt_of [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Versi
   exact ConLecheX86.F2.Prove.F7.Infer.Body.infer_body_w_meets V.L2 (ConLecheX86.F2.Prove.F7.KnotWcM.WcM M V.WL)
     (ConLecheX86.F2.Prove.F7.theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2))
     (ConLecheX86.F2.Prove.F7.Infer.Text.hk_body hi) hnf hfv hnrr hrr hnrc hrc hnar har hnp hpi hnli hli hns hms hnm hdm
-    (probeT := fun fe e => ConLecheX86.Model.probeU fe e .infer) (fun _ _ _ _ => rfl) hngt htg f (hb f (Nat.lt_succ_self f)) hcf (hSt f) P
+    (probeT := fun fe e => ConLecheX86.Model.probeU fe e .infer) (fun _ _ _ _ => rfl) hngt htg f (hb f (Nat.lt_succ_self f)) hcf (hSt f)
+    (ConLecheX86.F2.Prove.F7.Infer.Body.Bind.whnfSortOK_theKnot V.L2 (ConLecheX86.Model.knotBodiesF2 V.L2) f) P
 
 theorem inferLamAt [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
     (hcal : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →

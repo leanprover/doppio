@@ -25,6 +25,10 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Roots.ViewE2
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Prove.F7.CtxK
+import ConLecheX86.Prove.F7.WhnfModel
+import ConLecheX86.Prove.F7.WcR4Aux
+import ConLecheX86.Hand.Prove.F7.Infer.LoopTests
+import ConLecheX86.Hand.Prove.F7.Infer.MissHit
 
 open Kraken.X64
 
@@ -642,6 +646,33 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .done .. => fun _ => 0
 
 end
+
+/-- If the knot's `infer` returns a `Sort`, `whnf` on that `Sort` is a no-op (it takes `whnf__easy`). -/
+def WhnfSortOK (K : EnvV → Nat → Bool → KnotH) (n : Nat) : Prop :=
+  ∀ (fe : EnvV) (e : Bool) (d d' : Nat) (a v u : Handle) (σ σ₁ : RState),
+    (K fe n e).infer d a σ = .ok (v, σ₁) →
+    σ₁.store.viewE? v = some (.sort u) →
+    (K fe n e).whnf d' v σ₁ = .ok (v, σ₁)
+
+theorem whnfSortOK_theKnot (L : Lim2) (mkB : EnvV → Bodies) (n : Nat) :
+    WhnfSortOK (ConLecheX86.F2.Prove.F7.theKnot L mkB) n := by
+  intro fe e d d' a v u σ σ₁ hinf hv
+  obtain ⟨m, rfl⟩ := ConLecheX86.F2.Prove.F7.Infer.Body.App.knot_level_of_infer hinf
+  have he : σ₁.store.isWhnfEasy v = true := by
+    unfold Store.isWhnfEasy
+    rw [hv]
+  exact ConLecheX86.Prove.F7.Whnf.slotW_easy he
+
+theorem instListRevHF2_closed_bind {e : Handle} {vs : Array Handle} {σ : RState}
+    (hl0 : σ.store.lbr e = 0) : instListRevHF2 e vs 0 σ = .ok (e, σ) := by
+  unfold instListRevHF2 Red.instRevF2
+  apply ConLecheX86.Link.SharedL.runW_ok.2
+  refine ⟨σ.store, ?_, by cases σ; rfl⟩
+  unfold instRevWF2 instRevRangeWF2
+  have hsat : 0 < satLbr := by decide
+  have hc : lbrCut σ.store e 0 = true := by simp [lbrCut, hl0, hsat]
+  simp only [Nat.min_self, Nat.sub_zero, hc, ↓reduceIte]
+  split <;> rfl
 
 end
 
