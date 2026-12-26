@@ -12,8 +12,6 @@ from pathlib import Path
 # if a later release implements the missing feature.
 KNOWN_DECLINES = {
     "bad/tutorial/047_inductBadNonSort2.ndjson",
-    "bad/tutorial/140_falseFromUnsafe.ndjson",
-    "bad/tutorial/141_falseFromPartial.ndjson",
     "good/other/level-index-out-of-order.ndjson",
     "good/other/sparse-name-index.ndjson",
     "good/tutorial/034_letTypeDep.ndjson",

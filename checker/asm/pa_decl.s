@@ -67,10 +67,10 @@ pa_decl__xmask2:
         jmp     pa_decl__names
 pa_decl__def:
         cmpq    $4, 80(%rbx)
-        jne     cl_decline
+        jne     cl_reject
         movq    72(%rbx), %rax
         cmpl    $1701208435, (%rax)
-        jne     cl_decline
+        jne     cl_reject
         movq    48(%rbx), %rax
         cmpq    1072(%r14), %rax
         jae     cl_reject
@@ -98,14 +98,14 @@ pa_decl__defw0:
         jmp     pa_decl__names
 pa_decl__ax:
         cmpq    $0, 48(%rbx)
-        jne     cl_decline
+        jne     cl_reject
         movl    $1, %edi
         movq    %rbp, %rdx
         xorl    %ecx, %ecx
         jmp     pa_decl__push
 pa_decl__opq:
         cmpq    $0, 56(%rbx)
-        jne     cl_decline
+        jne     cl_reject
         movq    48(%rbx), %rax
         cmpq    1072(%r14), %rax
         jae     cl_reject
