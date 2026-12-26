@@ -15,9 +15,8 @@ defeq:
   jbe cl_exhausted
   cmpl %esi, %edi
   je defeq__refl
-  movq %rsi, %r8
-  shlq $32, %r8
-  orq %rdi, %r8
+  imulq $1073741824, %rsi, %r8
+  leaq (%rdi,%r8,4), %r8
   imulq $-1640531535, %r8, %rax
   shrq $27, %rax
   andq 592(%r14), %rax

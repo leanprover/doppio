@@ -32,7 +32,7 @@ infer__t1m:
   movl %edi, %eax
   shrl $4, %eax
   cmpb $0, -268435456(%r15,%rax)
-  je infer__t1no
+  je infer__gmiss
   leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
   movq 1536(%r14), %rcx⸩
@@ -250,7 +250,7 @@ infer_nio__t1m:
   movl %edi, %eax
   shrl $4, %eax
   cmpb $0, -268435456(%r15,%rax)
-  je infer_nio__t1no
+  je infer_nio__miss
   leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
   movq 1536(%r14), %rcx⸩
@@ -721,12 +721,17 @@ infer_body__binders:
   xorl %esi, %esi
   movq %r12, %rdx
   callq infer
+  cmpb $3, 0(%r15,%rax,4)
+  je infer_body__bsort0
   movl %eax, %edi
   movq %r12, %rsi
   callq whnf
-  movzbl 0(%r15,%rax,4), %ecx
-  cmpl $3, %ecx
-  jne cl_reject
+  cmpb $3, 0(%r15,%rax,4)
+  jne cl_reject⸩
+
+/-- `infer_body__bsort0:` (7 instructions). -/
+def b14s : Program := ⸨prog|
+infer_body__bsort0:
   movl 8(%r15,%rax,4), %eax
   movq %rax, 8(%rsp)
   movq %r12, %rdi
@@ -785,21 +790,33 @@ infer_body__bloop:
   cmpq -40(%rbp), %r13
   jae infer_body__bleaf
   movl 4(%r15,%rbx,4), %edi
+  movl %edi, %eax
+  cmpw $0, 2(%r15,%rdi,4)
+  je infer_body__bcl
   leaq (%rbp,%r13,4), %rsi
   movq %r13, %rdx
   xorl %ecx, %ecx
-  callq inst_rev_range_c
+  callq inst_rev_range_c⸩
+
+/-- `infer_body__bcl:` (12 instructions). -/
+def b18c : Program := ⸨prog|
+infer_body__bcl:
   movq %rax, -24(%rbp)
   movl %eax, %edi
   xorl %esi, %esi
   leaq (%r12,%r13), %rdx
   callq infer
+  cmpb $3, 0(%r15,%rax,4)
+  je infer_body__bsort
   movl %eax, %edi
   leaq (%r12,%r13), %rsi
   callq whnf
-  movzbl 0(%r15,%rax,4), %ecx
-  cmpl $3, %ecx
-  jne cl_reject
+  cmpb $3, 0(%r15,%rax,4)
+  jne cl_reject⸩
+
+/-- `infer_body__bsort:` (15 instructions). -/
+def b18s : Program := ⸨prog|
+infer_body__bsort:
   movl 8(%r15,%rax,4), %eax
   movq %rax, -16(%rbp)
   leaq (%r12,%r13), %rdi
@@ -821,11 +838,17 @@ infer_body__bloop:
 def b19 : Program := ⸨prog|
 infer_body__bleaf:
   movl %ebx, %edi
+  cmpw $0, 2(%r15,%rbx,4)
+  je infer_body__bleaf_cl
   leaq (%rbp,%r13,4), %rsi
   movq %r13, %rdx
   xorl %ecx, %ecx
   callq inst_rev_range_c
-  movl %eax, %edi
+  movl %eax, %edi⸩
+
+/-- `infer_body__bleaf_cl:` (5 instructions). -/
+def b19l : Program := ⸨prog|
+infer_body__bleaf_cl:
   xorl %esi, %esi
   leaq (%r12,%r13), %rdx
   callq infer
@@ -948,12 +971,17 @@ infer_body__lwbuild:
 /-- `infer_body__pileaf:` (7 instructions). -/
 def b23 : Program := ⸨prog|
 infer_body__pileaf:
+  cmpb $3, 0(%r15,%rax,4)
+  je infer_body__pisort
   movl %eax, %edi
   leaq (%r12,%r13), %rsi
   callq whnf
-  movzbl 0(%r15,%rax,4), %ecx
-  cmpl $3, %ecx
-  jne cl_reject
+  cmpb $3, 0(%r15,%rax,4)
+  jne cl_reject⸩
+
+/-- `infer_body__pisort:` (1 instruction). -/
+def b23s : Program := ⸨prog|
+infer_body__pisort:
   movl 8(%r15,%rax,4), %ebx⸩
 
 /-- `infer_body__pout:` (9 instructions). -/
@@ -1097,7 +1125,7 @@ infer_body__sstep:
   movl %edi, %eax
   shrl $4, %eax
   cmpb $0, -268435456(%r15,%rax)
-  je infer_body__ni_no
+  je infer_body__ni_miss
   leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
   movq 1536(%r14), %rcx⸩
@@ -1139,11 +1167,14 @@ infer_body__sbvar:
   subq 8(%r15,%rdi,4), %rcx
   movl -4(%rbp,%rcx,4), %edi⸩
 
-/-- `infer_body__scmp:` (2 instructions). -/
+/-- `infer_body__scmp:` (5 instructions). -/
 def b28b : Program := ⸨prog|
 infer_body__scmp:
   cmpl %eax, %edi
-  je infer_body__snext⸩
+  je infer_body__snext
+  movl %edi, %esi
+  movl %eax, %edi
+  jmp infer_body__darg⸩
 
 /-- `infer_body__smiss:` (1 instructions). -/
 def b28c : Program := ⸨prog|
@@ -1159,7 +1190,11 @@ infer_body__ni_sm:
   xorl %ecx, %ecx
   callq inst_rev_range_c
   movq %rax, %rsi
-  movq 24(%rsp), %rdi
+  movq 24(%rsp), %rdi⸩
+
+/-- `infer_body__darg:` (6 instructions). -/
+def b28da : Program := ⸨prog|
+infer_body__darg:
   movq %r12, %rdx
   movl (%rbp,%r13,4), %ecx
   callq infer_darg
@@ -1174,14 +1209,31 @@ infer_body__snext:
   cmpq 8(%rsp), %r13
   jb infer_body__sstep⸩
 
-/-- `infer_body__send:` (7 instructions). -/
+/-- `infer_body__send:` (16 instructions). -/
 def b32 : Program := ⸨prog|
 infer_body__send:
+  movl %ebx, %eax
+  cmpw $0, 2(%r15,%rbx,4)
+  je infer_body__send_done
+  cmpb $1, 0(%r15,%rbx,4)
+  jne infer_body__send_inst
+  movq %r13, %rcx
+  subq 8(%r15,%rbx,4), %rcx
+  movl -4(%rbp,%rcx,4), %eax
+  jmp infer_body__send_done⸩
+
+/-- `infer_body__send_inst:` (5 instructions). -/
+def b32i : Program := ⸨prog|
+infer_body__send_inst:
   movl %ebx, %edi
   leaq (%rbp,%r13,4), %rsi
   movq %r13, %rdx
   xorl %ecx, %ecx
-  callq inst_rev_range_c
+  callq inst_rev_range_c⸩
+
+/-- `infer_body__send_done:` (2 instructions). -/
+def b32d : Program := ⸨prog|
+infer_body__send_done:
   movq 0(%rsp), %rsp
   jmp infer_body__ret⸩
 
@@ -1233,11 +1285,18 @@ infer_body__ni_lam:
   movl 4(%r15,%rbx,4), %ecx
   cmpb $7, 0(%r15,%rcx,4)
   jne infer_body__ni_call
+  movl %ecx, %eax
+  cmpw $0, 2(%r15,%rcx,4)
+  je infer_body__ni_lam_cl
   movl %ecx, %edi
   leaq (%rbp,%r13,4), %rsi
   movq %r13, %rdx
   xorl %ecx, %ecx
-  callq inst_rev_range_c
+  callq inst_rev_range_c⸩
+
+/-- `infer_body__ni_lam_cl:` (19 instructions). -/
+def b32lc : Program := ⸨prog|
+infer_body__ni_lam_cl:
   movq %rax, 16(%rsp)
   movl (%rbp,%r13,4), %edi
   movl $4, %esi
@@ -1801,9 +1860,9 @@ infer_body__pmiss:
   xorl %eax, %eax⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b3a ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b10n ++ b10c ++ b10d ++ b10l ++ n_lets_ty_put ++
-  n_lets_val_put ++ b10f ++ n_lets_end_put ++ b11 ++ b12 ++ b12f ++ b12n ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b19c ++ b20 ++ b21 ++
-  b22 ++ b22w ++ b22l ++ b22s ++ b22y ++ b22b ++ b23 ++ b24 ++ b25 ++ b26 ++ b27 ++ b27s ++ b27t3 ++ b27t2 ++ b27t1 ++ b27k ++ b27h ++ b27g ++ b28 ++
-  b28s ++ b28p ++ b28g ++ b28a ++ b28b ++ b28c ++ b28m ++ b28d ++ b32 ++ b32x ++ b32n ++ b32w ++ b32m ++ b32c ++ b32l ++ b32y ++ b32o ++ b27i ++
+  n_lets_val_put ++ b10f ++ n_lets_end_put ++ b11 ++ b12 ++ b12f ++ b12n ++ b13 ++ b14 ++ b15 ++ b14s ++ b16 ++ b17 ++ b18 ++ b18c ++ b18s ++ b19 ++ b19l ++ b19c ++ b20 ++ b21 ++
+  b22 ++ b22w ++ b22l ++ b22s ++ b22y ++ b22b ++ b23 ++ b23s ++ b24 ++ b25 ++ b26 ++ b27 ++ b27s ++ b27t3 ++ b27t2 ++ b27t1 ++ b27k ++ b27h ++ b27g ++ b28 ++
+  b28s ++ b28p ++ b28g ++ b28a ++ b28b ++ b28c ++ b28m ++ b28da ++ b28d ++ b32 ++ b32i ++ b32d ++ b32x ++ b32n ++ b32w ++ b32m ++ b32c ++ b32l ++ b32lc ++ b32y ++ b32o ++ b27i ++
   e1 ++ e2 ++ e3 ++ b29 ++ b29t ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5 ++ r6 ++ r7 ++ r8 ++ r9 ++ r10 ++ r11 ++ r12 ++ r13 ++ r13w ++ r14 ++ b30 ++
   b31 ++ n_lets_ty_open ++ n_lets_val_open ++ n_lets_end_open ++ b33 ++ b34 ++ b35
 

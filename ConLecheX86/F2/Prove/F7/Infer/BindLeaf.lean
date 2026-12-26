@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F7.Infer.BindCuts
+import ConLecheX86.F2.Store.GivenUnits
 import ConLecheX86.Hand.Prove.F7.Infer.LoopTests
 import ConLecheX86.F2.Prove.Env.Base
 import ConLecheX86.F2.Prove.Env.Contracts
@@ -104,6 +105,7 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     {nir : Nat} (hnir : nir + 512 ≤ cStackSlack)
     (hrc : (ConLecheX86.F2.Prove.F7.instRevRangeCK (ConLecheX86.F2.Prove.F7.KView.withEnv W) nir).Meets 0 (Kraken.Labels.label! "inst_rev_range_c"))
     (hcf : CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (hSt : ∀ fe e, KnotSt (K fe n e))
+    (hws : WhnfSortOK K n)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool) (ty b : Handle)
     (hpw : pi = false → pw.toNat = P) (hP : P = 0 ∨ LiveE y.σ.store P)
     (σc : RState) (xc : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φc nm tp : Nat) (fvs ss : List Handle) (w24 w16 : BitVec 64) :
@@ -153,59 +155,29 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
   have hlenm : (fvs.map (BitVec.ofNat 32)).length = nm := by rw [List.length_map, hfl]
   have hxc := range_cells tp s.regs.rbp.toBitVec s.regs.r13.toBitVec (fvs.map (BitVec.ofNat 32)) 0
     (by rw [hlenm, h13]) (by rw [hlenm]; lia)
-  simp only [BMem, KnotWords]
-  rw [← hBs, e8, e16, e40, hxc]
-  xrun hk
-  xcallK hrc with ({ y with
-      x := xc, σ := σc, φ := φc,
-      a := (⟨tp, s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64, fvs.map (BitVec.ofNat 32), 0⟩ : RangeA) } :
-        KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) RangeA) (frame := F1)
-  case hmem =>
-    simp only [KAt, KnotWords, bKCells_eq]
-    rw [← hBs]
-    xent
-  case h14 => exact hSs
-  case h15 => exact hBs
-  case hregs =>
-    refine ⟨⟨zx32 hbx htp32, rfl, ?_, rfl, ?_, dec_of_live hwf htp, dec_of_live32 hwf hfvs h32⟩, hfok.ok.closed hwf h32, Or.inl rfl⟩
-    · show s.regs.r13.toBitVec.toNat = _
-      rw [hlenm, h13]
-    · show 4 * (fvs.map (BitVec.ofNat 32)).length ≤ (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64).toNat
-      rw [hlenm]
-      simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13, hbpN]
-      lia
-  case hrep => exact hrep
-  case hn => show φc ≤ fuelTop; exact Nat.le_trans hφ hφt
-  case htop => show φc ≤ fuelTop; exact Nat.le_trans hφ hφt
-  case hlo => exact hslack
-  case hneed => show y.lo.toNat + nir + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hlo1 hnir; lia
-  case hacc => exact hacc.of_geom hG
-  case hxacc =>
-    show RdOK _ (4 * (fvs.map (BitVec.ofNat 32)).length)
-    refine RdOK.within_wr hw2 ?_
-    rw [hlenm]
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, h13, hbpN]
-    lia
-  case harea => exact harea8
-  case hal => exact hal0
-  case hdf => first | rfl | exact hdf
-  case hend =>
-    intro ra' a' s' hg' hm'
-    exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of (ConLecheX86.F2.Prove.F7.KView.withEnv W) hg' h14 h15 hkept (bend_any hm' (by xent))))
-  case hret =>
-    intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
-    dsimp only at hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
-    obtain ⟨hr1, hl1⟩ := hres1
-    replace hr1 : s1.regs.rax.toBitVec.toNat = v1 := hr1
+  have hbleaf_cl : ∀ (rax1 rcx1 rdx1 rsi1 rdi1 r8_1 r9_1 r10_1 r11_1 : UInt64) z1 st1
+      (v1 : Handle) (σ1 : RState) (x1 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ1 : Nat),
+      instListRevHF2 tp fvs.toArray 0 σc = .ok (v1, σ1) →
+      rdi1.toBitVec.toNat = v1 → LiveE σ1.store v1 →
+      KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x1 σ1 →
+      KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) xc x1 →
+      σc.store.Ext σ1.store → φ1 ≤ φc →
+      ConLecheX86.F2.Prove.F7.KPadsKept σc.store σ1.store xc.img x1.img →
+      ∀ m1, m1 ⊨ BMem W pw y R ra t x1 φ1 s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
+          (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16 →
+      Runs (Kraken.Labels.label! "infer_body__bleaf_cl")
+        { ({ regs := { s.regs with rax := rax1, rcx := rcx1, rdx := rdx1, rsi := rsi1, rdi := rdi1, r8 := r8_1, r9 := r9_1, r10 := r10_1, r11 := r11_1 },
+             zmms := z1, status := st1, df := false, dmem := s.dmem } : MachineData) with dmem := m1 }
+        ((cuts L W K P pw n y R ra t pi ty b).Tgt ((armC L W K pi P n).Outcome 0 y R ra t) (2 ^ 36)) := by
+    intro rax1 rcx1 rdx1 rsi1 rdi1 r8_1 r9_1 r10_1 r11_1 z1 st1 v1 σ1 x1 φ1 hm1' hdi1 hl1 hrep1 hgeo1 hext1 hφ1 hext1_pk m1 hm1m
     have hv1 : v1 < 2 ^ 32 := hl1.lt32 hrep1.1.wf
-    have hm1' : instListRevHF2 tp fvs.toArray 0 σc = .ok (v1, σ1) := by
-      rw [← range_model tp (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64) h32]; exact hm1
     have hG1 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x1 := hG.trans hgeo1
     have hX1 : ExtC y.σ.store σ1.store := hX.snoc hext1
     have hX1_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.transC hX (.of_ext hext1) hX_pk hext1_pk)
     have hN1 : FvN σ1 y.a.d fvs := hfok.step (hcf.strict hrep) (instRev_store hm1') hext1
-    simp only [KAt, KnotWords, bKCells_eq]
-    rw [← hBs]
+    xgoto hk hm1m
+    simp only [BMem, KnotWords]
+    rw [← hBs, e8, e16, e40, hxc]
     xrun hk
     xcallK hKM.infer with ({ y with x := x1, σ := σ1, φ := φ1, a := ⟨v1, false, y.a.d + nm⟩ } :
         KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (frame := F2)
@@ -216,7 +188,7 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
     case h14 => exact hSs
     case h15 => exact hBs
     case hregs =>
-      refine ⟨zx32 hr1 hv1, rfl, ?_, hl1⟩
+      refine ⟨hdi1, rfl, ?_, hl1⟩
       show (s.regs.r12.toBitVec + s.regs.r13.toBitVec).toNat = y.a.d + nm
       simp only [BitVec.toNat_add, h12, h13]
       lia
@@ -336,38 +308,22 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
               xsep hm
       ·
         rw [armTag_true]
-        xrun hk
-        xcallK hKM.whnf with ({ y with x := x2, σ := σ2, φ := φ2, a := (⟨v2, y.a.d + nm⟩ : HD) } :
-            KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (frame := F4)
-        case hmem =>
-          simp only [KAt, KnotWords, bKCells_eq]
-          rw [← hBs]
-          xent
-        case h14 => exact hSs
-        case h15 => exact hBs
-        case hregs =>
-          refine ⟨zx32 hr2 hv2, ?_, hl2⟩
-          show (s.regs.r12.toBitVec + s.regs.r13.toBitVec).toNat = y.a.d + nm
-          simp only [BitVec.toNat_add, h12, h13]
-          lia
-        case hrep => exact hrep2
-        case hn => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 (Nat.le_trans hφ hφn))
-        case htop => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 (Nat.le_trans hφ hφt))
-        case hlo => exact hslack
-        case hneed => exact hlo0
-        case hacc => exact hacc.of_geom hG2
-        case hxacc => trivial
-        case harea => exact harea8
-        case hal => exact hal0
-        case hdf => first | rfl | exact hdf
-        case hend =>
-          intro ra' a' s' hg' hm'
-          exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of (ConLecheX86.F2.Prove.F7.KView.withEnv W) hg' h14 h15 hkept (bend_any hm' (by xent))))
-        case hret =>
-          intro s3 v3 σ3 x3 φ3 hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
-          dsimp only at hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
-          obtain ⟨hr3, hl3⟩ := hres3
-          replace hr3 : s3.regs.rax.toBitVec.toNat = v3 := hr3
+        have hpisort : ∀ (rax3 rcx3 rdx3 rsi3 rdi3 r8_3 r9_3 r10_3 r11_3 : UInt64) z3 st3
+            (v3 u : Handle) (σ3 : RState) (x3 : KImg (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (φ3 : Nat),
+            (K y.fe n y.e).whnf (y.a.d + nm) v2 σ2 = .ok (v3, σ3) →
+            σ3.store.viewE? v3 = some (.sort u) →
+            rax3.toBitVec.toNat = v3 → LiveE σ3.store v3 →
+            KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe x3 σ3 →
+            KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) x2 x3 →
+            σ2.store.Ext σ3.store → φ3 ≤ φ2 →
+            ConLecheX86.F2.Prove.F7.KPadsKept σ2.store σ3.store x2.img x3.img →
+            ∀ m3, m3 ⊨ BMem W pw y R ra t x3 φ3 s.regs.rsp.toBitVec s.regs.rbp.toBitVec true nm
+                (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16 →
+            Runs (Kraken.Labels.label! "infer_body__pisort")
+              { ({ regs := { s.regs with rax := rax3, rcx := rcx3, rdx := rdx3, rsi := rsi3, rdi := rdi3, r8 := r8_3, r9 := r9_3, r10 := r10_3, r11 := r11_3 },
+                   zmms := z3, status := st3, df := false, dmem := s.dmem } : MachineData) with dmem := m3 }
+              ((cuts L W K P pw n y R ra t true ty b).Tgt ((armC L W K true P n).Outcome 0 y R ra t) (2 ^ 36)) := by
+          intro rax3 rcx3 rdx3 rsi3 rdi3 r8_3 r9_3 r10_3 r11_3 z3 st3 v3 u σ3 x3 φ3 hm3 hu hr3 hl3 hrep3 hgeo3 hext3 hφ3 hext3_pk m3 hm3m
           have hv3 : v3 < 2 ^ 32 := hl3.lt32 hrep3.1.wf
           obtain ⟨-, hv33, hlen3, hv3l, -⟩ := blive_facts hrep3.1 hl3
           have hG3 : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x x3 := hG2.trans hgeo3
@@ -375,22 +331,14 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
           have hX3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.transC hX2 (.of_ext hext3) hX2_pk hext3_pk)
           have hN3 : FvN σ3 y.a.d fvs := hN2.keep (((hSt y.fe y.e).whnf _ _).kept (hcf.strict hrep2) hm3) (by rw [hfl]; exact Nat.le_refl _) hext3
           have hXc3 : σc.store.Ext σ3.store := hXc2.trans hext3
-          have hXc3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hXc2 hext3 hXc2_pk hext3_pk)
           have hBw3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := accB hBw ((hgeo1.trans hgeo2).trans hgeo3)
-          simp only [KAt, KnotWords, bKCells_eq]
-          rw [← hBs]
-          xrun hk
-          · xend
-            exact ConLecheX86.F2.Prove.F7.rmC.out_end (ConLecheX86.F2.Prove.F7.KView.withEnv W) ConLecheX86.Prove.Exit.GiveUp.reject h14 h15
-              (by first | rfl | exact hdf) hkept (bend_any hm (by xent))
-          rename_i htag
-          have htag' : BitVec.setWidth 32 (BitVec.setWidth 8
-              (x3.img.us.getD ((s3.regs.rax.toBitVec * 4#64).toNat / 4) 0#32)) = 3#32 := by
-            rw [ix4_0 hr3 hv3, ← hr3]; exact htag
-          obtain ⟨u, hu⟩ := sort_of_tag hrep3.1.arena hl3 hr3 hv3 htag'
           have hul := sort_level hrep3.1.wf2 hu
           have hu32 : u < 2 ^ 32 := LiveL_lt32 hrep3.1.wf2 hul
           have hwu := word1_sort hrep3.1.arena hu
+          xgoto hk hm3m
+          simp only [BMem, KnotWords]
+          rw [← hBs, e8, e16, e40, hxc, armTag_true]
+          xrun hk
           xcut (.pout σ3 x3 φ3 nm nm u fvs ss w24 w16)
           case pre =>
             refine ⟨⟨⟨hsz, hbp, hlimr⟩, ⟨by first | rfl | exact hdf, hkept, h14, h15, h12,
@@ -398,7 +346,7 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
               ⟨hrep3, hG3, hX3, by lia, hX3_pk⟩, ?_, h13, ?_, hsl, hfl, fun v hv => SOK.ext hXc3 (hss v hv),
               hul, Nat.le_refl _, hn1, hnF, hN3⟩, rfl⟩
             ·
-              show (BitVec.setWidth 64 (x3.img.us.getD (s3.regs.rax.toBitVec.toNat + 2) 0#32)).toNat = u
+              show (BitVec.setWidth 64 (x3.img.us.getD (rax3.toBitVec.toNat + 2) 0#32)).toNat = u
               rw [hr3, ← ConLecheX86.Prove.Store.WordsU.u64At_lo, hwu, BitVec.toNat_setWidth,
                 BitVec.extractLsb'_toNat, Nat.shiftRight_zero, pack_lo hu32 (by decide)]
               exact Nat.mod_eq_of_lt (Nat.lt_trans hu32 (by decide))
@@ -409,6 +357,163 @@ theorem r_leaf {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k
             rw [← hBs, e8, e16, e40, hxc, armTag_true]
             xsep hm
           case meas => lia
+        obtain ⟨-, hv23, hlen2, hv2l, -⟩ := blive_facts hrep2.1 hl2
+        have hBw2 : RdOK s.regs.r15.toBitVec (4 * x2.img.us.length) := accB hBw (hgeo1.trans hgeo2)
+        refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x2.img.us) (by xent) hBw2 (fun hU2 => ?_)
+        obtain ⟨rt2, at2⟩ := hU2.tag s2.regs.rax.toBitVec (by rw [hr2]; lia)
+        xrun hk stops ["infer_body__pisort"]
+        · rename_i htag2
+          have htag2' : BitVec.setWidth 32 (BitVec.setWidth 8
+              (x2.img.us.getD ((s2.regs.rax.toBitVec * 4#64).toNat / 4) 0#32)) = 3#32 := by
+            rw [ix4_0 hr2 hv2, ← hr2, htag2]; rfl
+          obtain ⟨u, hu⟩ := sort_of_tag hrep2.1.arena hl2 hr2 hv2 htag2'
+          have hm3 := hws y.fe y.e (y.a.d + nm) (y.a.d + nm) v1 v2 u σ1 σ2 hm2 hu
+          intro m3 hm3m
+          have hm3m' : m3 ⊨ BMem W pw y R ra t x2 φ2 s.regs.rsp.toBitVec s.regs.rbp.toBitVec true nm
+              (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16 := by
+            refine SepProp.Satisfies.mono ?_ hm3m
+            simp only [BMem, KnotWords]
+            rw [← hBs, e8, e16, e40, hxc, armTag_true]
+            xent
+          dsimp only [afterCall]
+          exact hpisort s2.regs.rax s2.regs.rcx s2.regs.rdx s2.regs.rsi s2.regs.rdi s2.regs.r8 s2.regs.r9 s2.regs.r10 s2.regs.r11
+            s2.zmms _ v2 u σ2 x2 φ2 hm3 hu hr2 hl2 hrep2 (KGeom.refl _) (Store.Ext.refl _) (Nat.le_refl _)
+            (ConLecheX86.F2.Prove.F7.KPadsKept.refl _ _) m3 hm3m'
+        · xcallK hKM.whnf with ({ y with x := x2, σ := σ2, φ := φ2, a := (⟨v2, y.a.d + nm⟩ : HD) } :
+              KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HD) (frame := F4)
+          case hmem =>
+            simp only [KAt, KnotWords, bKCells_eq]
+            rw [← hBs]
+            xent
+          case h14 => exact hSs
+          case h15 => exact hBs
+          case hregs =>
+            refine ⟨zx32 hr2 hv2, ?_, hl2⟩
+            show (s.regs.r12.toBitVec + s.regs.r13.toBitVec).toNat = y.a.d + nm
+            simp only [BitVec.toNat_add, h12, h13]
+            lia
+          case hrep => exact hrep2
+          case hn => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 (Nat.le_trans hφ hφn))
+          case htop => exact Nat.le_trans hφ2 (Nat.le_trans hφ1 (Nat.le_trans hφ hφt))
+          case hlo => exact hslack
+          case hneed => exact hlo0
+          case hacc => exact hacc.of_geom hG2
+          case hxacc => trivial
+          case harea => exact harea8
+          case hal => exact hal0
+          case hdf => first | rfl | exact hdf
+          case hend =>
+            intro ra' a' s' hg' hm'
+            exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of (ConLecheX86.F2.Prove.F7.KView.withEnv W) hg' h14 h15 hkept (bend_any hm' (by xent))))
+          case hret =>
+            intro s3 v3 σ3 x3 φ3 hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
+            dsimp only at hm3 hres3 hrep3 hgeo3 hext3 hφ3 hext3_pk
+            obtain ⟨hr3, hl3⟩ := hres3
+            replace hr3 : s3.regs.rax.toBitVec.toNat = v3 := hr3
+            have hv3 : v3 < 2 ^ 32 := hl3.lt32 hrep3.1.wf
+            obtain ⟨-, hv33, hlen3, hv3l, -⟩ := blive_facts hrep3.1 hl3
+            have hBw3 : RdOK s.regs.r15.toBitVec (4 * x3.img.us.length) := accB hBw ((hgeo1.trans hgeo2).trans hgeo3)
+            simp only [KAt, KnotWords, bKCells_eq]
+            rw [← hBs]
+            refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := x3.img.us) (by xent) hBw3 (fun hU3 => ?_)
+            obtain ⟨rt3, at3⟩ := hU3.tag s3.regs.rax.toBitVec (by rw [hr3]; lia)
+            xrun hk stops ["infer_body__pisort"]
+            · xend
+              exact ConLecheX86.F2.Prove.F7.rmC.out_end (ConLecheX86.F2.Prove.F7.KView.withEnv W) ConLecheX86.Prove.Exit.GiveUp.reject h14 h15
+                (by first | rfl | exact hdf) hkept (bend_any hm (by xent))
+            · rename_i htag3
+              have htag3' : BitVec.setWidth 32 (BitVec.setWidth 8
+                  (x3.img.us.getD ((s3.regs.rax.toBitVec * 4#64).toNat / 4) 0#32)) = 3#32 := by
+                rw [ix4_0 hr3 hv3, ← hr3, htag3]; rfl
+              obtain ⟨u, hu⟩ := sort_of_tag hrep3.1.arena hl3 hr3 hv3 htag3'
+              intro m3 hm3m
+              have hm3m' : m3 ⊨ BMem W pw y R ra t x3 φ3 s.regs.rsp.toBitVec s.regs.rbp.toBitVec true nm
+                  (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16 := by
+                refine SepProp.Satisfies.mono ?_ hm3m
+                simp only [BMem, KnotWords]
+                rw [← hBs, e8, e16, e40, hxc, armTag_true]
+                xent
+              dsimp only [afterCall]
+              exact hpisort s3.regs.rax s3.regs.rcx s3.regs.rdx s3.regs.rsi s3.regs.rdi s3.regs.r8 s3.regs.r9 s3.regs.r10 s3.regs.r11
+                s3.zmms _ v3 u σ3 x3 φ3 hm3 hu hr3 hl3 hrep3 hgeo3 hext3 hφ3 hext3_pk m3 hm3m'
+  obtain ⟨vtp, hvtp⟩ := Option.isSome_iff_exists.1 htp
+  obtain ⟨-, htp3, -, -, -⟩ := blive_facts hrep.1 htp
+  simp only [BMem, KnotWords]
+  rw [← hBs, e8, e16, e40, hxc]
+  refine ConLecheX86.F2.Store.Given.wpS_units (B := s.regs.r15.toBitVec) (us := xc.img.us) (by xent) hBw (fun hU0 => ?_)
+  obtain ⟨rhi, ahi⟩ := hU0.high s.regs.rbx.toBitVec (by lia)
+  xrun hk stops ["infer_body__bleaf_cl"]
+  · rename_i hrng
+    rw [hbx] at hrng
+    have hl0 := ConLecheX86.Hand.Prove.F7.Infer.LoopTests.lbr_zero16 hrep.1 hvtp hrng
+    have hm1' : instListRevHF2 tp fvs.toArray 0 σc = .ok (tp, σc) := instListRevHF2_closed_bind hl0
+    intro m1 hm1m
+    have hm1m' : m1 ⊨ BMem W pw y R ra t xc φc s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
+        (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16 := by
+      refine SepProp.Satisfies.mono ?_ hm1m
+      simp only [BMem, KnotWords]
+      rw [← hBs, e8, e16, e40, hxc]
+      xent
+    rw [hdf]
+    exact hbleaf_cl _ _ _ _ _ _ _ _ _ _ _ tp σc xc φc hm1' (zx32 hbx htp32) htp hrep (KGeom.refl _)
+      (Store.Ext.refl _) (Nat.le_refl _) (ConLecheX86.F2.Prove.F7.KPadsKept.refl _ _) m1 hm1m'
+  · xcallK hrc with ({ y with
+        x := xc, σ := σc, φ := φc,
+        a := (⟨tp, s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64, fvs.map (BitVec.ofNat 32), 0⟩ : RangeA) } :
+          KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) RangeA) (frame := F1)
+    case hmem =>
+      simp only [KAt, KnotWords, bKCells_eq]
+      rw [← hBs]
+      xent
+    case h14 => exact hSs
+    case h15 => exact hBs
+    case hregs =>
+      refine ⟨⟨zx32 hbx htp32, rfl, ?_, rfl, ?_, dec_of_live hwf htp, dec_of_live32 hwf hfvs h32⟩, hfok.ok.closed hwf h32, Or.inl rfl⟩
+      · show s.regs.r13.toBitVec.toNat = _
+        rw [hlenm, h13]
+      · show 4 * (fvs.map (BitVec.ofNat 32)).length ≤ (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64).toNat
+        rw [hlenm]
+        simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, h13, hbpN]
+        lia
+    case hrep => exact hrep
+    case hn => show φc ≤ fuelTop; exact Nat.le_trans hφ hφt
+    case htop => show φc ≤ fuelTop; exact Nat.le_trans hφ hφt
+    case hlo => exact hslack
+    case hneed => show y.lo.toNat + nir + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hlo1 hnir; lia
+    case hacc => exact hacc.of_geom hG
+    case hxacc =>
+      show RdOK _ (4 * (fvs.map (BitVec.ofNat 32)).length)
+      refine RdOK.within_wr hw2 ?_
+      rw [hlenm]
+      simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_mul, BitVec.toNat_ofNat, h13, hbpN]
+      lia
+    case harea => exact harea8
+    case hal => exact hal0
+    case hdf => first | rfl | exact hdf
+    case hend =>
+      intro ra' a' s' hg' hm'
+      exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of (ConLecheX86.F2.Prove.F7.KView.withEnv W) hg' h14 h15 hkept (bend_any hm' (by xent))))
+    case hret =>
+      intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
+      dsimp only at hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
+      obtain ⟨hr1, hl1⟩ := hres1
+      replace hr1 : s1.regs.rax.toBitVec.toNat = v1 := hr1
+      have hv1 : v1 < 2 ^ 32 := hl1.lt32 hrep1.1.wf
+      have hm1' : instListRevHF2 tp fvs.toArray 0 σc = .ok (v1, σ1) := by
+        rw [← range_model tp (s.regs.rbp.toBitVec + s.regs.r13.toBitVec * 4#64) h32]; exact hm1
+      simp only [KAt, KnotWords, bKCells_eq]
+      rw [← hBs]
+      xrun hk stops ["infer_body__bleaf_cl"]
+      intro m1 hm1m
+      have hm1m' : m1 ⊨ BMem W pw y R ra t x1 φ1 s.regs.rsp.toBitVec s.regs.rbp.toBitVec pi nm
+          (fvs.map (BitVec.ofNat 32)) (ss.map (BitVec.ofNat 32)) w24 w16 := by
+        refine SepProp.Satisfies.mono ?_ hm1m
+        simp only [BMem, KnotWords]
+        rw [← hBs, e8, e16, e40, hxc]
+        xent
+      dsimp only [afterCall]
+      exact hbleaf_cl s1.regs.rax s1.regs.rcx s1.regs.rdx s1.regs.rsi _ s1.regs.r8 s1.regs.r9 s1.regs.r10 s1.regs.r11
+        s1.zmms s1.status v1 σ1 x1 φ1 hm1' (zx32 hr1 hv1) hl1 hrep1 hgeo1 hext1 hφ1 hext1_pk m1 hm1m'
 
 end
 

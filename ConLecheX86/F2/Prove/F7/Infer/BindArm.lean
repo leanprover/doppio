@@ -66,6 +66,7 @@ theorem binders_arm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.c
     (htg : (ConLecheX86.F2.Prove.F7.Infer.Entry.typeGetK (ConLecheX86.F2.Prove.F7.KView.withEnv W) probeT ngt).Meets 0 (Kraken.Labels.label! "kr_type_get"))
     (n : Nat) (hKM : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     (hcf : CtxFree (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (hSt : ∀ fe e, KnotSt (K fe n e))
+    (hws : WhnfSortOK K n)
     (P : Handle) (pw : BitVec 64)
     (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R : SepProp) (ra : Int64) (t : MachineData) (pi : Bool)
     (ty b : Handle) (hf : y.a.f = false) (hpw : pi = false → pw.toNat = P) (hP : P = 0 ∨ LiveE y.σ.store P) :
@@ -74,14 +75,14 @@ theorem binders_arm {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.c
   have hall : ∀ i, (cuts L W K P pw n y R ra t pi ty b).Region ((armC L W K pi P n).Outcome 0 y R ra t) i := by
     intro i
     cases i with
-    | entry => exact r_entry L W K P pw hk n hKM hnfv hfv hcf hSt y R ra t pi ty b
+    | entry => exact r_entry L W K P pw hk n hKM hnfv hfv hcf hSt hws y R ra t pi ty b
     | count u fv0 σc xc φc w0 cnt tc => exact r_count L W K P pw hk n y R ra t pi ty b u fv0 σc xc φc w0 cnt tc
     | far u fv0 σc xc φc w0 cnt tc => exact r_far L W K P pw hk n probeT hpU hngt htg y R ra t pi ty b u fv0 σc xc φc w0 cnt tc
     | counted u fv0 σc xc φc w0 nm tc => exact r_counted L W K P pw hk n y R ra t pi ty b u fv0 σc xc φc w0 nm tc
     | loop σc xc φc nm p tp fvs ss gf gs w24 w16 =>
-      exact Loop.r_loop L W K P pw hk n hKM hnrc hrc hnfv hfv hcf hSt y R ra t pi ty b σc xc φc nm p tp fvs ss gf gs w24 w16
+      exact Loop.r_loop L W K P pw hk n hKM hnrc hrc hnfv hfv hcf hSt hws y R ra t pi ty b σc xc φc nm p tp fvs ss gf gs w24 w16
     | leaf σc xc φc nm tp fvs ss w24 w16 =>
-      exact Leaf.r_leaf L W K P pw hk n hKM hnrc hrc hcf hSt y R ra t pi ty b hpw hP σc xc φc nm tp fvs ss w24 w16
+      exact Leaf.r_leaf L W K P pw hk n hKM hnrc hrc hcf hSt hws y R ra t pi ty b hpw hP σc xc φc nm tp fvs ss w24 w16
     | lout σc xc φc nm J cur fvs ss w24 w16 =>
       exact Out.r_lout L W K P pw hk n hnab hab hcf hnpi hpi y R ra t pi ty b σc xc φc nm J cur fvs ss w24 w16
     | pout σc xc φc nm J cur fvs ss w24 w16 =>

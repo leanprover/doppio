@@ -17,7 +17,7 @@ inst_rev_range_c:
 /-- `inst_rev_range_c__go:` (2 instructions). -/
 def q1 : Program := ⸨prog|
 inst_rev_range_c__go:
-  cmpb $80, 1(%r15,%rdi,4)
+  cmpb $112, 1(%r15,%rdi,4)
   jb inst_low⸩
 
 def q1k : Program := ⸨prog|

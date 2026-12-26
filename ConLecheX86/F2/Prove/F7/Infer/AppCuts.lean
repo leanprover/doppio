@@ -64,6 +64,7 @@ inductive Cut [XHost] (W : KView)
   | es (g : G W)
   | send (g : G W)
   | sm (g : G W) (ta : Handle)
+  | darg (g : G W) (ta dom' : Handle)
   | sn (g : G W) (ta : Handle)
   | np (g : G W) (a : ConLecheX86.F2.Prove.Kept.TypeGet.Args) (Fr : SepProp) (d : Nat)
   /-- `infer_body__ni_miss`: T1 has no kept type of the argument -/
@@ -269,6 +270,17 @@ def BvarMiss (g : G W) (ta : Handle) (q : MachineData) : Prop :=
     g.σ.store.viewE? dom = some (.bvar c) →
       domMatchSl g.σ.store dom (pend W g q.regs.r13.toBitVec.toNat) ta = false
 
+/-- At `darg`, the domain has already been instantiated to `dom'` (`rsi`) and `ta` is in `rdi`. -/
+def DargPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t : MachineData) (g : G W) (ta dom' : Handle)
+    (q : MachineData) : Prop :=
+  LoopRegs W n y t g q ∧ PlainLoop W y g q.regs.rbx.toBitVec.toNat q.regs.r13.toBitVec.toNat ∧ q.regs.r13.toBitVec.toNat < g.args.length ∧
+    q.regs.rdi.toBitVec.toNat = ta ∧ q.regs.rsi.toBitVec.toNat = dom' ∧
+    ConLecheX86.Prove.F7.LiveE g.σ.store ta ∧ ConLecheX86.Prove.F7.LiveE g.σ.store dom' ∧
+    ∃ dom body : Handle, g.σ.store.viewE? q.regs.rbx.toBitVec.toNat = some (.forallE dom body) ∧
+      ∀ σ₃ : RState, defeqArgH (K y.fe n y.e) y.fe y.a.d (g.args.getD q.regs.r13.toBitVec.toNat 0) ta dom' g.σ = .ok (true, σ₃) →
+        bodyM L K n y.a y.fe y.e y.σ = spW L W K n y body
+          (pend W g (q.regs.r13.toBitVec.toNat + 1)) (g.args.drop (q.regs.r13.toBitVec.toNat + 1)) σ₃
+
 /-- The facts at `sn` (reached from a match and from `sm`): the loop's registers with `rbx` the `∀` and `r13` the
 argument's place, and the model's spine already one step on, at the `∀`'s body and the ghost's state. -/
 def NextPre (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (t : MachineData) (g : G W)
@@ -344,6 +356,7 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .ew _ => "infer_body__ewhnf"
     | .es _ => "infer_body__esend"
     | .sm _ _ => "infer_body__ni_sm"
+    | .darg _ _ _ => "infer_body__darg"
     | .sn _ _ => "infer_body__snext"
     | .np .. => "infer_body__ni_probe"
     | .nm _ => "infer_body__ni_miss"
@@ -387,6 +400,7 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .es g => fun q => LoopRegs W n y t g q ∧ q.regs.r13.toBitVec.toNat = g.args.length ∧
         bodyM L K n y.a y.fe y.e y.σ = instListRevHF2 q.regs.rbx.toBitVec.toNat (pend W g q.regs.r13.toBitVec.toNat) 0 g.σ
     | .sm g ta => fun q => MatchPre L W K n y t g ta q ∧ BvarMiss W g ta q
+    | .darg g ta dom' => fun q => DargPre L W K n y t g ta dom' q
     | .sn g _ => fun q => NextPre L W K n y t g q
     | .np g a Fr d => fun q => NioPre L W K probeT n y t g a Fr d q
     | .nm g => fun q => MissPre L W K n y t g q ∧
@@ -410,6 +424,7 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .ew g => fun q => SepProp.Satisfies (LoopMem W y R ra t g free24 q)
     | .es g => fun q => SepProp.Satisfies (LoopMem W y R ra t g free24 q)
     | .sm g ta => fun q => SepProp.Satisfies (LoopMemT W y R ra t g ta q)
+    | .darg g _ _ => fun q => SepProp.Satisfies (LoopMem W y R ra t g free24 q)
     | .sn g _ => fun q => SepProp.Satisfies (LoopMem W y R ra t g free24 q)
     | .np g a Fr _ => fun q => SepProp.Satisfies (LoopMemN W y R ra t g a Fr q)
     | .nm g => fun q => SepProp.Satisfies (LoopMem W y R ra t g free24 q)
@@ -428,6 +443,7 @@ def cuts (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD) (R 
     | .ew g => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat)) + 2
     | .es _ => fun _ => 0
     | .sm g _ => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat) + 1)
+    | .darg g _ _ => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat)) + 1
     | .sn g _ => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat))
     | .np g a _ d => fun q => 4294967296 * (4 * (g.args.length - q.regs.r13.toBitVec.toNat) + 2) + 4 +
         ConLecheX86.Prove.Kept.XImg.left (ConLecheX86.F2.Prove.Kept.SX a.t1) (g.args.getD q.regs.r13.toBitVec.toNat 0) d

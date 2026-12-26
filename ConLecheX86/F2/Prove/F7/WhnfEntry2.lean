@@ -78,7 +78,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (probeW : EnvV → Bool → Han
     have hf : (BitVec.ofNat 64 y.φ).ult 1#64 = false := by assumption
     have hne : y.σ.store.isWhnfEasy y.a.i = false := by
       first
-      | (rename_i h7 h3 h2 h9 h10
+      | (rename_i h7 h2 h9 h10
+         have h3 : (BitVec.setWidth 32 (BitVec.setWidth 8 (y.x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32)) == 3#32) = false := by assumption
          rw [hdi] at h7 h3 h2 h9 h10
          exact noteasy_of_tag hok.arena hv h7 h3 h2 h9 h10)
       | (rename_i h3 h4 h6

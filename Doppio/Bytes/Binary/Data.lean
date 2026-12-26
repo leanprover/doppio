@@ -11,8 +11,8 @@ public import Doppio.Bytes.Binary.Rows5
 /-!
 # The binary as one file, and its sections
 
-`Doppio.binary` holds the 4997416 bytes of the checker's binary,
-sha256 `ad803a392c206e5ace44983dac0fac5e2b6b59371b280e47b41e69c58fa17bfa`
+`Doppio.binary` holds the 4997800 bytes of the checker's binary,
+sha256 `d797ef13286c1fd5c202d56490b7d1b258b49bb140910a4ebee748a4cb478bd1`
 (the theorem `Doppio.binary_sha256` says so). The four sections are the four loaded segments of its program headers.
 
 Written by `bytes_layer.py`; not to be edited.
@@ -24,7 +24,7 @@ namespace Doppio
 
 /-- **The checker's binary**: every byte of the file. -/
 def binary : File where
-  size := 4997416
+  size := 4997800
   rows := [
     Bytes.Binary.row0, Bytes.Binary.row1, Bytes.Binary.row2, Bytes.Binary.row3, Bytes.Binary.row4,
     Bytes.Binary.row5, Bytes.Binary.row6, Bytes.Binary.row7, Bytes.Binary.row8, Bytes.Binary.row9,
@@ -57,8 +57,8 @@ def startRodataSegment : Segment := ⟨1, 4, 0x2000, 0x402000, 497, 497⟩
 /-- The section `.rodata`. -/
 def startRodata : Section := startRodataSegment.section binary
 
-/-- The segment of the section `.hand.text`: 252718 bytes at the address `0x20000000`, from the offset `0x3000` of the file. -/
-def textSegment : Segment := ⟨1, 5, 0x3000, 0x20000000, 252718, 252718⟩
+/-- The segment of the section `.hand.text`: 252791 bytes at the address `0x20000000`, from the offset `0x3000` of the file. -/
+def textSegment : Segment := ⟨1, 5, 0x3000, 0x20000000, 252791, 252791⟩
 
 /-- The section `.hand.text`. -/
 def text : Section := textSegment.section binary

@@ -52,8 +52,11 @@ theorem B.R.goR_meets {V : Tables2} {dm dd : Nat} (cal : CalleesM V dm) (hb : �
   · exact MeetsW.of_large hdd _
 
 theorem Q.goQ_meets {V : Tables2} {m dm dd : Nat} (hdm : classRoom m ≤ dm) (cal : CalleesM V dm)
-    (hn : ∀ dd', dd' ≤ dd → MeetsW (goRC V dm dd') (Back dd') dd' (Kraken.Labels.label! "inst_rev_go_n")) (hr : MeetsW (B.goBC V m dd) (Back dd) dd (Kraken.Labels.label! "inst_rev_go_r")) {k : Nat}
+    (hn : ∀ dd', dd' ≤ dd → MeetsW (goRC V dm dd') (Back dd') dd' (Kraken.Labels.label! "inst_rev_go_n"))
+    (hr : ∀ dd', dd' ≤ dd → MeetsW (B.goBC V m dd') (Back dd') dd' (Kraken.Labels.label! "inst_rev_go_r")) {k : Nat}
     (hk : XInfixAt ConLecheX86.F2.Prove.Walk.SpineCode.code_inst_rev_go_q k) : MeetsW (goRC V dm dd) (Back dd) dd (Kraken.Labels.label! "inst_rev_go_q") := by
+  induction dd using Nat.strongRecOn with
+  | ind dd ihq_all =>
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs0 hacc hstk
     have hmem := sysv_call_heap (by lia) hcall
@@ -62,14 +65,16 @@ theorem Q.goQ_meets {V : Tables2} {m dm dd : Nat} (hdm : classRoom m ≤ dm) (ca
     have hrm : dm ≤ dd ∧ dm ≤ t.regs.rsp.toBitVec.toNat := hrm0
     have hmd : m ≤ dm := by unfold classRoom at hdm; lia
     have ih : GoBelow V dm dd := fun dd' h => hn dd' (Nat.le_of_lt h)
+    have ihq : ∀ dd', dd' < dd → MeetsW (goRC V dm dd') (Back dd') dd' (Kraken.Labels.label! "inst_rev_go_q") :=
+      fun dd' hlt => ihq_all dd' hlt (fun d hd => hn d (Nat.le_trans hd (Nat.le_of_lt hlt))) (fun d hd => hr d (Nat.le_trans hd (Nat.le_of_lt hlt)))
     refine (cuts V dd x R ra t).runs_label (post := Post V dm dd x R ra t) (fun c => ?_) .entry rfl
       ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl⟩ hmem
     match c with
     | .entry =>
-      exact r_entry hk ih x R ra t hargs hacc hstk hdd hal
+      exact r_entry hk ihq x R ra t hargs hacc hstk hdd hal
         (fun s hs hm => jmp_same (m := dm) (dm := dm) (A := fun _ t => dm ≤ dd ∧ dm ≤ t.regs.rsp.toBitVec.toNat) (hn dd (Nat.le_refl _))
           (fun x t s h ha => by obtain ⟨h1, -, -, -, -, -⟩ := h; show dm ≤ dd ∧ dm ≤ s.regs.rsp.toBitVec.toNat; rw [h1]; exact ha) hs hargs hrm hacc hstk hdd hal hm)
-        (fun s hs hm hc => jmp_same (m := m) (dm := dm) (A := fun x t => ClassRoom m dd t.regs.rsp.toBitVec.toNat x.img.us t.regs.rdi.toBitVec.toNat) hr
+        (fun s hs hm hc => jmp_same (m := m) (dm := dm) (A := fun x t => ClassRoom m dd t.regs.rsp.toBitVec.toNat x.img.us t.regs.rdi.toBitVec.toNat) (hr dd (Nat.le_refl _))
           (fun x t s h ha => by obtain ⟨h1, -, -, -, h2, -⟩ := h; show ClassRoom m dd s.regs.rsp.toBitVec.toNat x.img.us s.regs.rdi.toBitVec.toNat; rw [h1, h2]; exact ha) hs
           (args_low hmd hargs) (ClassRoom.of_entry hc (Nat.le_trans hdm hrm.1) (Nat.le_trans hdm hrm.2)) hacc hstk hdd hal hm)
     | .appFc f a => exact r_appFc hk ih x R ra t hargs hacc hstk hdd hal f a

@@ -9,7 +9,7 @@ import all ConLecheX86Text.PinData_7dff9c53
 namespace ConLecheX86.Text
 
 asm_text Version37 from "../checker/asm/MANIFEST"
-  sha256 "789c9efae30ba1b211caa55e0b8d0ba955e1072d420fd53867bacf7b7f96785b"
+  sha256 "51a8cc70656c79233cca714b8ce831ea8be696ab7fd8a199ab4b5009ca9d0516"
   allowed "../tools/asmread/allowed-instructions.tsv"
   files [PinData_7dff9c53]
 

@@ -128,13 +128,14 @@ theorem app_goal {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code
     | ew g => exact r_ew L W K probeT hk n hKM hnr hrr y R ra t v g
     | es g => exact r_es L W K probeT hk n hnr hrr y R ra t v g (hret y R ra t)
     | send g => exact r_send L W K probeT hk n hnrc hrrc y R ra t v g (hret y R ra t)
-    | sm g ta => exact r_sm L W K probeT hk n hdarg hnrc hrrc hmiss y R ra t v g ta
+    | sm g ta => exact r_sm L W K probeT hk n hnrc hrrc hmiss y R ra t v g ta
+    | darg g ta dom' => exact r_darg L W K probeT hk n hdarg y R ra t v g ta dom'
     | sn g ta => exact r_sn L W K probeT hk n y R ra t v g ta
     | np g a Fr d => exact r_np L W K probeT hk n hn1 putT hK y R ra t v g hfar a Fr d
     | nm g => exact r_nm L W K probeT hk n hT1 y R ra t v g
     | nc g a Fr => exact r_nc L W K probeT hk n hniom y R ra t v g a Fr
     | nl g a Fr => exact r_nl L W K probeT hk n hlamW putT hputE hnpt htp hngw hwg hnpw hwp hdarg hnrc hrrc y R ra t v g a Fr
-    | ng g ta => exact r_ng L W K probeT hk n hnm hdm y R ra t v g ta
+    | ng g ta => exact r_ng L W K probeT hk n hnm hdm hmiss y R ra t v g ta
   have hF : RawFnsOK ConLecheX86.F2.Prove.Head.rawF := ⟨rfl, rfl⟩
   have hlrQ := instLrQ_of hLR
   have hdmK := dmLvK_of (W := W) hdmLv

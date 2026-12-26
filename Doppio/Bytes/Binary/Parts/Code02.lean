@@ -19,79 +19,79 @@ public section
 
 namespace Doppio.Bytes.Binary
 
-theorem code34 : Laid false labels text 14920 ConLecheX86.Text.Version37.fn.former_never_zero 15092 :=
+theorem code34 : Laid false labels text 14921 ConLecheX86.Text.Version37.fn.former_never_zero 15093 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code35 : Laid false labels text 15092 ConLecheX86.Text.Version37.fn.ensure_sort 15124 :=
+theorem code35 : Laid false labels text 15093 ConLecheX86.Text.Version37.fn.ensure_sort 15125 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code36 : Laid false labels text 15124 ConLecheX86.Text.Version37.fn.entry_layout.seg0 16355 :=
+theorem code36 : Laid false labels text 15125 ConLecheX86.Text.Version37.fn.entry_layout.seg0 16356 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code37 : Laid false labels text 16355 ConLecheX86.Text.Version37.fn.entry_layout.seg1 17893 :=
+theorem code37 : Laid false labels text 16356 ConLecheX86.Text.Version37.fn.entry_layout.seg1 17894 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code38 : Laid false labels text 17893 ConLecheX86.Text.Version37.fn.entry_layout.seg2 19094 :=
+theorem code38 : Laid false labels text 17894 ConLecheX86.Text.Version37.fn.entry_layout.seg2 19095 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code39 : Laid false labels text 19094 ConLecheX86.Text.Version37.fn.entry_layout.seg3 20499 :=
+theorem code39 : Laid false labels text 19095 ConLecheX86.Text.Version37.fn.entry_layout.seg3 20500 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code40 : Laid false labels text 20499 ConLecheX86.Text.Version37.fn.entry_layout.seg4 20774 :=
+theorem code40 : Laid false labels text 20500 ConLecheX86.Text.Version37.fn.entry_layout.seg4 20775 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code41 : Laid false labels text 20774 ConLecheX86.Text.Version37.fn.env_facts_ok 21016 :=
+theorem code41 : Laid false labels text 20775 ConLecheX86.Text.Version37.fn.env_facts_ok 21017 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code42 : Laid false labels text 21016 ConLecheX86.Text.Version37.fn.env_find 21118 :=
+theorem code42 : Laid false labels text 21017 ConLecheX86.Text.Version37.fn.env_find 21119 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code43 : Laid false labels text 21118 ConLecheX86.Text.Version37.fn.env_find_proj 21171 :=
+theorem code43 : Laid false labels text 21119 ConLecheX86.Text.Version37.fn.env_find_proj 21172 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code44 : Laid false labels text 21171 ConLecheX86.Text.Version37.fn.env_find_table 21215 :=
+theorem code44 : Laid false labels text 21172 ConLecheX86.Text.Version37.fn.env_find_table 21216 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code45 : Laid false labels text 21215 ConLecheX86.Text.Version37.fn.env_install_axiom 21248 :=
+theorem code45 : Laid false labels text 21216 ConLecheX86.Text.Version37.fn.env_install_axiom 21249 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code46 : Laid false labels text 21248 ConLecheX86.Text.Version37.fn.env_install_block 21306 :=
+theorem code46 : Laid false labels text 21249 ConLecheX86.Text.Version37.fn.env_install_block 21307 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code47 : Laid false labels text 21306 ConLecheX86.Text.Version37.fn.env_install_cv 21488 :=
+theorem code47 : Laid false labels text 21307 ConLecheX86.Text.Version37.fn.env_install_cv 21489 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code48 : Laid false labels text 21488 ConLecheX86.Text.Version37.fn.env_install_defn 21540 :=
+theorem code48 : Laid false labels text 21489 ConLecheX86.Text.Version37.fn.env_install_defn 21541 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code49 : Laid false labels text 21540 ConLecheX86.Text.Version37.fn.env_install_opaque 21576 :=
+theorem code49 : Laid false labels text 21541 ConLecheX86.Text.Version37.fn.env_install_opaque 21577 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code50 : Laid false labels text 21576 ConLecheX86.Text.Version37.fn.env_install_quot 22528 :=
+theorem code50 : Laid false labels text 21577 ConLecheX86.Text.Version37.fn.env_install_quot 22529 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code51 : Laid false labels text 22528 ConLecheX86.Text.Version37.fn.env_install_thm 22564 :=
+theorem code51 : Laid false labels text 22529 ConLecheX86.Text.Version37.fn.env_install_thm 22565 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code52 : Laid false labels text 22564 ConLecheX86.Text.Version37.fn.env_lit_res 22970 :=
+theorem code52 : Laid false labels text 22565 ConLecheX86.Text.Version37.fn.env_lit_res 22971 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code53 : Laid false labels text 22970 ConLecheX86.Text.Version37.fn.eta_cert 23234 :=
+theorem code53 : Laid false labels text 22971 ConLecheX86.Text.Version37.fn.eta_cert 23235 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code54 : Laid false labels text 23234 ConLecheX86.Text.Version37.fn.former_sort_loop 23343 :=
+theorem code54 : Laid false labels text 23235 ConLecheX86.Text.Version37.fn.former_sort_loop 23344 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code55 : Laid false labels text 23343 ConLecheX86.Text.Version37.fn.fr_main 23516 :=
+theorem code55 : Laid false labels text 23344 ConLecheX86.Text.Version37.fn.fr_main 23517 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code56 : Laid false labels text 23516 ConLecheX86.Text.Version37.fn.fr_parse 23871 :=
+theorem code56 : Laid false labels text 23517 ConLecheX86.Text.Version37.fn.fr_parse 23872 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code57 : Laid false labels text 23871 ConLecheX86.Text.Version37.fn.fr_reset_ids 24062 :=
+theorem code57 : Laid false labels text 23872 ConLecheX86.Text.Version37.fn.fr_reset_ids 24063 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code58 : Laid false labels text 24062 ConLecheX86.Text.Version37.fn.has_loose_bvar 24722 :=
+theorem code58 : Laid false labels text 24063 ConLecheX86.Text.Version37.fn.has_loose_bvar 24723 :=
   .of_fast binary_wf (by decide +kernel)
 
 end Doppio.Bytes.Binary

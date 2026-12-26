@@ -18,7 +18,9 @@ variable [XHost]
 
 set_option maxHeartbeats 8000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.SpineCode.code_inst_rev_go_q k) {V : Tables2}
-    {dm dd : Nat} (ih : GoBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    {dm dd : Nat}
+    (ihq : ∀ dd', dd' < dd → ConLecheX86.F2.Prove.Walk.Whole.MeetsW (goRC V dm dd') (Back dd') dd' (Kraken.Labels.label! "inst_rev_go_q"))
+    (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
     (hargs : (goMC V dm true dd).args x t.noMem) (hacc : (goMC V dm true dd).acc x t.noMem) (hstk : StackOK dd t) (hdd : dd < 2 ^ 64) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8)
     (hn : ∀ s, Same t s → (cuts V dd x R ra t).mem .entry s s.dmem → Runs (Kraken.Labels.label! "inst_rev_go_n") s (Post V dm dd x R ra t))
     (hr : ∀ s, Same t s → (cuts V dd x R ra t).mem .entry s s.dmem → cls x.img.us t.regs.rdi.toBitVec.toNat < 15 →
@@ -92,9 +94,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.SpineCode.cod
       rename_i hlt
       rw [ef32] at hlt ⊢
       have hnc := nocut_of_jbe hok hef hsi1 rfl hlt
-      refine kid_call1 (x := x) (c := ConLecheX86.F2.Prove.Walk.GoN.St.init x) (E := ef)
+      refine kid_call1_q (x := x) (c := ConLecheX86.F2.Prove.Walk.GoN.St.init x) (E := ef)
         (F := (s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec ∗ s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗ R)
-        ih (by xtgt) (by lia) hdd ⟨by lia, by
+        ihq (by xtgt) (by lia) hdd ⟨by lia, by
           show dm ≤ (s.regs.rsp.toBitVec - 8#64 - 8).toNat
           rw [hsp]
           ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩

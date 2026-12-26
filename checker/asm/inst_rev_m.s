@@ -50,7 +50,7 @@ inst_rev_range_c:
     cmpq %rcx, %r8
     jbe inst_low__lo
 inst_rev_range_c__go:
-    cmpb $80, 1(%r15,%rdi,4)
+    cmpb $112, 1(%r15,%rdi,4)
     jb inst_low
 inst_rev_range_c__kept:
     leaq -1(%rdx), %r8
